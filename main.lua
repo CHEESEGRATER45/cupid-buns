@@ -16,14 +16,25 @@ end
 function love.load()
   -- Runs once when the game starts.
   x, y = 400, 300
+  -- backgrounds
+  kitchenbackground = love.graphics.newImage("sprites/kitchen_background.png")
+  kitchenbackground:setFilter("nearest", "nearest")
+
+  -- Bunwife<33
   bunwifeSheet = love.graphics.newImage("sprites/bunwife_walk_sheet.png")
   bunwifeSheet:setFilter("nearest", "nearest")
-  bunwifeFrames, frameW, frameH = makeFrames(bunwifeSheet)
+  bunwifeFrames, bwframeW, bwframeH = makeFrames(bunwifeSheet)
+
+  -- Husbun :3
+  husbunsheet = love.graphics.newImage("sprites/husbun_walk_sheet.png")
+  husbunsheet:setFilter("nearest","nearest")
+  husbunFrames, hbframeW, hbframeH = makeFrames(husbunsheet)
 
   DOWN, LEFT, RIGHT, UP = 1, 2, 3, 4
   direction = DOWN
   frame = 1
   timer = 0
+
 end
 
 function love.update(dt)
@@ -43,17 +54,18 @@ function love.update(dt)
       frame = frame % 3 + 1
     end
   else
-    farme = 1
+    farme = 0
     timer = 0
   end
 end
 
 function love.draw()
-  -- Runs every frame after update. Draw everything here.
+  love.graphics.setColor (1,1,1)
+  love.graphics.draw(kitchenbackground, 0, 0, 0, 2.5, 2.5) -- for that undertale vibe
+
   love.graphics.setColor(1,1,1)
   love.graphics.draw(bunwifeSheet, bunwifeFrames[direction][frame],
-  x, y, 0, 3, 3, frameW / 2, frameH / 2)
-  love.graphics.print("Use the arrow keys to move", 10, 10)
+  x, y, 0, 3, 3, bwframeW / 2, bwframeH / 2)
 end
 
 function love.keypressed(key)
