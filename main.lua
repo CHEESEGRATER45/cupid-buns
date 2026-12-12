@@ -24,8 +24,13 @@ function hitswall(px, py)
   return false
 end
 
+function overlaps(a, b)
+  return a.x < b.x + b.w and a.x + a.w > b.x
+  and a.y <b.y + b.h and a.y + a.h > b.y
+end
+
 function love.load()
-  -- Runs once when the game starts.
+
   x, y = 400, 300
   -- hutboc
   hit = {ox = -42, oy = 18, w = 36, h = 30}
@@ -53,8 +58,22 @@ function love.load()
       {x = 0, y = 0, w= 40, h = 600}, -- left
       {x = 758, y = 120, w = 42, h = 480}, -- right
       {x = 0, y = 560, w = 800, h = 40}, -- bottom
+      {x = 105, y = 435, w = 145, h = 120}, -- table
     }
     showDebug = false
+
+  -- pantry
+  pantrynearimg = love.graphics.newImage("sprites/pantry_near.png")
+  pantrynearimg:setFilter("nearest", "nearest")
+  pantryopenimg = love.graphics.newImage("sprites/pantry_open.png")
+  pantryopenimg:setFilter("nearest", "nearest")
+
+  pantryopen = false
+  pantrynear = false
+  pantryzone = {x= 40, y=120, w=120, h=50}
+  pantrywall = {x = 150, y =120, w= 10, h = 33}
+
+
   -- Bunwife<33
   -- normal
   bunwifeSheet = love.graphics.newImage("sprites/bunwife_walk_sheet.png")
@@ -102,6 +121,11 @@ function love.update(dt)
     moving = false
   end
 
+  pantrynear = overlaps(
+    {x = x +hit.ox, y = y + hit.oy, w = hit.w, h = hit.h},
+    pantryzone
+  )
+
   if moving then
     timer = timer + dt
     if timer > 0.15 then
@@ -122,8 +146,23 @@ function love.draw()
 -- kitchen
   elseif screen == "kitchen" then
     love.graphics.draw(kitchenbackground, 0, 0, 0, 2.5, 2.5) -- for that undertale vibe
+
+    -- pantry state
+    if pantryopen then
+      love.graphics.draw(pantryopenimg, 40, 0, 0, 2.5, 2.5)
+    elseif pantrynear  then
+      love.graphics.draw(pantrynearimg, 40, 0, 0, 2.5, 2.5)
+    end
+
+    -- bunwife angy state >:(
+    if pantryopen then
+    love.graphics.draw(bunwifeAngySheet, bunwifeAngyFrames[direction][frame],
+      x, y, 0, 3, 3, bwaframeW / 2, bwaframeH / 2)
+    else
+    -- bunwife pakhii state <33
     love.graphics.draw(bunwifeSheet, bunwifeFrames[direction][frame],
       x, y, 0, 3, 3, bwframeW / 2, bwframeH / 2)
+    end
   end
 -- kitchen walls hitbox
   if showDebug and screen == "kitchen" then
@@ -148,6 +187,13 @@ if key == "escape" then
   if key == "f1" then
     showDebug = not showDebug
   end
+  if screen == "kitchen" and key == "e" and pantrynear and not pantry_open then
+    pantryopen = true
+    table.insert(kitchenwalls, pantrywall)
+    if hitswall(x,y) then
+      y = pantrywall.y + pantrywall.h - hit.oy + 1
+    end
+  end
 if screen == "intro" and key == "space" then
     if introShown < #introlines[introindex] then
       introTimer = 999
@@ -157,6 +203,9 @@ if screen == "intro" and key == "space" then
       introShown = 0
     else
       screen = "kitchen"
+      x, y = 700, 330
+      direction = DOWN
+      frame = 1
     end
   end
 end
