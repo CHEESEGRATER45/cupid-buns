@@ -32,7 +32,7 @@ end
 function love.load()
 
   x, y = 400, 300
-  -- hutboc
+  -- hitbox
   hit = {ox = -42, oy = 18, w = 36, h = 30}
   -- font
   font = love.graphics.newFont("fonts/PressStart2P-Regular.ttf", 16)
@@ -58,8 +58,11 @@ function love.load()
       {x = 0, y = 0, w= 40, h = 600}, -- left
       {x = 758, y = 120, w = 42, h = 480}, -- right
       {x = 0, y = 560, w = 800, h = 40}, -- bottom
-      {x = 105, y = 435, w = 145, h = 120}, -- table
-    }
+      {x = 133, y = 485, w = 119, h = 77}, -- table
+      {x = 257, y= 506, w= 41, h = 41}, -- right stool
+      {x = 87,  y = 506, w = 40,  h = 41},  -- left stool
+      {x = 400, y = 120, w =40, h = 20}, -- the basket stool
+  }
     showDebug = false
 
   -- pantry
@@ -73,6 +76,13 @@ function love.load()
   pantryzone = {x= 40, y=120, w=120, h=50}
   pantrywall = {x = 150, y =120, w= 10, h = 33}
 
+  -- basket
+  basketimg = love.graphics.newImage("sprites/basket.png")
+  basketimg:setFilter("nearest", "nearest")
+  basketstool = {x=402, y=88}
+  stoolzone = {x =370, y=120, w=100, h=70}
+  stoolnear = false
+  basketpickedup = false
 
   -- Bunwife<33
   -- normal
@@ -80,20 +90,29 @@ function love.load()
   bunwifeSheet:setFilter("nearest", "nearest")
   bunwifeFrames, bwframeW, bwframeH = makeFrames(bunwifeSheet)
 
---angy
+  --angy
   bunwifeAngySheet = love.graphics.newImage("sprites/bunwife_angy_walk_sheet.png")
   bunwifeAngySheet:setFilter("nearest","nearest")
   bunwifeAngyFrames, bwaframeW, bwaframeH = makeFrames(bunwifeAngySheet)
+
+  -- angy + carrying basket
+  bunwifeAngyBasketSheet =love.graphics.newImage("sprites/bunwife_angy_basket_sheet.png")
+  bunwifeAngyBasketSheet:setFilter("nearest","nearest")
+  bunwifeAngybasketFrames, bwabframeW, bwabframeH = makeFrames(bunwifeAngyBasketSheet)
 
   -- Husbun :3
   husbunsheet = love.graphics.newImage("sprites/husbun_walk_sheet.png")
   husbunsheet:setFilter("nearest","nearest")
   husbunFrames, hbframeW, hbframeH = makeFrames(husbunsheet)
 
+  -- normal
   DOWN, LEFT, RIGHT, UP = 1, 2, 3, 4
   direction = DOWN
   frame = 1
   timer = 0
+
+  -- carrying basket
+  -- wip
 
 end
 
@@ -126,6 +145,11 @@ function love.update(dt)
     pantryzone
   )
 
+  stoolnear = overlaps(
+    {x = x + hit.ox, y =y+hit.oy, w = hit.w, h=hit.h},
+    stoolzone
+  )
+
   if moving then
     timer = timer + dt
     if timer > 0.15 then
@@ -154,8 +178,17 @@ function love.draw()
       love.graphics.draw(pantrynearimg, 40, 0, 0, 2.5, 2.5)
     end
 
+    -- basket
+    if not basketpickedup then
+      love.graphics.draw(basketimg, basketstool.x, basketstool.y, 0, 2.5, 2.5)
+    end
+    if basketpickedup then
+    -- she angy + carry
+    love.graphics.draw(bunwifeAngyBasketSheet, bunwifeAngybasketFrames[direction][frame],
+        x, y, 0, 3, 3, bwabframeW / 2, bwabframeH / 2)
+
     -- bunwife angy state >:(
-    if pantryopen then
+    elseif pantryopen then
     love.graphics.draw(bunwifeAngySheet, bunwifeAngyFrames[direction][frame],
       x, y, 0, 3, 3, bwaframeW / 2, bwaframeH / 2)
     else
@@ -184,16 +217,25 @@ function love.keypressed(key)
 if key == "escape" then
       love.event.quit()
   end
+
+  -- show walls
   if key == "f1" then
     showDebug = not showDebug
   end
-  if screen == "kitchen" and key == "e" and pantrynear and not pantry_open then
+
+  -- pantryopen
+  if screen == "kitchen" and key == "e" and pantrynear and not pantryopen then
     pantryopen = true
     table.insert(kitchenwalls, pantrywall)
     if hitswall(x,y) then
       y = pantrywall.y + pantrywall.h - hit.oy + 1
     end
   end
+  -- basket
+    if screen == "kitchen" and key == "e" and pantryopen and stoolnear and basketpickedup == false then
+    basketpickedup = true
+  end
+  -- intro skip and close
 if screen == "intro" and key == "space" then
     if introShown < #introlines[introindex] then
       introTimer = 999
