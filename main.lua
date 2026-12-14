@@ -48,9 +48,15 @@ function love.load()
   introShown = 0
   introTimer = 0
 
-  -- backgrounds
+  -- backgrounds :3
+
+  -- kitchen
   kitchenbackground = love.graphics.newImage("sprites/kitchen_background.png")
   kitchenbackground:setFilter("nearest", "nearest")
+  -- living room
+    livingbackground = love.graphics.newImage("sprites/room.png")
+    livingbackground:setFilter("nearest", "nearest")
+
 
   -- walls
       kitchenwalls = {
@@ -62,12 +68,14 @@ function love.load()
       {x = 257, y= 506, w= 41, h = 41}, -- right stool
       {x = 87,  y = 506, w = 40,  h = 41},  -- left stool
       {x = 400, y = 120, w =40, h = 20}, -- the basket stool
+      {x = 712, y= 165, w = 46, h= 88},
+      {x = 670, y= 207, w = 42, h= 46},
   }
     showDebug = false
 
   -- pantry
-  pantrynearimg = love.graphics.newImage("sprites/pantry_near.png")
-  pantrynearimg:setFilter("nearest", "nearest")
+  --pantrynearimg = love.graphics.newImage("sprites/pantry_near.png")
+  --pantrynearimg:setFilter("nearest", "nearest")
   pantryopenimg = love.graphics.newImage("sprites/pantry_open.png")
   pantryopenimg:setFilter("nearest", "nearest")
 
@@ -175,7 +183,7 @@ function love.draw()
     if pantryopen then
       love.graphics.draw(pantryopenimg, 40, 0, 0, 2.5, 2.5)
     elseif pantrynear  then
-      love.graphics.draw(pantrynearimg, 40, 0, 0, 2.5, 2.5)
+      -- love.graphics.draw(pantrynearimg, 40, 0, 0, 2.5, 2.5)
     end
 
     -- basket
