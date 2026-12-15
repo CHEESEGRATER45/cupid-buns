@@ -15,7 +15,7 @@ end
 
 function hitswall(px, py)
   local bx, by = px + hit.ox, py + hit.oy
-  for i, wall in ipairs(kitchenwalls) do
+  for i, wall in ipairs(walls) do
     if bx < wall.x + wall.w and bx + hit.w > wall.x
        and by < wall.y + wall.h and by + hit.h > wall.y then
       return true
@@ -54,11 +54,13 @@ function love.load()
   kitchenbackground = love.graphics.newImage("sprites/kitchen_background.png")
   kitchenbackground:setFilter("nearest", "nearest")
   -- living room
-    livingbackground = love.graphics.newImage("sprites/room.png")
+    livingbackground = love.graphics.newImage("sprites/living_room_bg.png")
     livingbackground:setFilter("nearest", "nearest")
 
 
   -- walls
+
+
       kitchenwalls = {
       {x = 0, y = 0, w = 800, h = 120}, -- top
       {x = 0, y = 0, w= 40, h = 600}, -- left
@@ -68,9 +70,21 @@ function love.load()
       {x = 257, y= 506, w= 41, h = 41}, -- right stool
       {x = 87,  y = 506, w = 40,  h = 41},  -- left stool
       {x = 400, y = 120, w =40, h = 20}, -- the basket stool
-      {x = 712, y= 165, w = 46, h= 88},
-      {x = 670, y= 207, w = 42, h= 46},
-  }
+      {x = 712, y= 165, w = 46, h= 88}, -- the sink table
+      {x = 670, y= 207, w = 42, h= 46}, -- another part of the sink table
+      }
+
+    walls = kitchenwalls
+
+      livingwalls= {
+      {x = 0, y = 0, w = 800, h = 125}, -- top + furniture
+      {x = 0, y = 0, w= 40, h = 600}, -- left
+      {x = 758, y = 120, w = 42, h = 480}, -- right
+      {x = 0, y = 560, w = 800, h = 40}, -- bottom
+      {x = 42, y= 462, w = 46, h= 82}, -- study desk
+      {x = 95, y= 487, w = 35, h = 42 }, -- deskstool
+      {x =  580, y =340, w = 68, h = 55,} -- tv
+      }
     showDebug = false
 
   -- pantry
@@ -91,6 +105,11 @@ function love.load()
   stoolzone = {x =370, y=120, w=100, h=70}
   stoolnear = false
   basketpickedup = false
+
+  -- doors
+  -- door kitchen --> living
+  kldoorzone = {x = 690, y = 300, w = 68, h = 120}
+  kldoornear = false
 
   -- Bunwife<33
   -- normal
@@ -118,9 +137,6 @@ function love.load()
   direction = DOWN
   frame = 1
   timer = 0
-
-  -- carrying basket
-  -- wip
 
 end
 
@@ -154,8 +170,13 @@ function love.update(dt)
   )
 
   stoolnear = overlaps(
-    {x = x + hit.ox, y =y+hit.oy, w = hit.w, h=hit.h},
+    {x = x + hit.ox, y = y + hit.oy, w = hit.w, h=hit.h},
     stoolzone
+  )
+
+  kldoornear = overlaps(
+    {x = x + hit.ox, y = y + hit.oy, w = hit.w, h=hit.h},
+    kldoorzone
   )
 
   if moving then
@@ -170,26 +191,7 @@ function love.update(dt)
   end
 end
 
-function love.draw()
-  love.graphics.setColor(1,1,1)
--- intro
-  if screen == "intro" then
-    love.graphics.printf(string.sub(introlines[introindex], 1, introShown),100,250,600, "center")
--- kitchen
-  elseif screen == "kitchen" then
-    love.graphics.draw(kitchenbackground, 0, 0, 0, 2.5, 2.5) -- for that undertale vibe
-
-    -- pantry state
-    if pantryopen then
-      love.graphics.draw(pantryopenimg, 40, 0, 0, 2.5, 2.5)
-    elseif pantrynear  then
-      -- love.graphics.draw(pantrynearimg, 40, 0, 0, 2.5, 2.5)
-    end
-
-    -- basket
-    if not basketpickedup then
-      love.graphics.draw(basketimg, basketstool.x, basketstool.y, 0, 2.5, 2.5)
-    end
+function drawbuns()
     if basketpickedup then
     -- she angy + carry
     love.graphics.draw(bunwifeAngyBasketSheet, bunwifeAngybasketFrames[direction][frame],
@@ -204,15 +206,46 @@ function love.draw()
     love.graphics.draw(bunwifeSheet, bunwifeFrames[direction][frame],
       x, y, 0, 3, 3, bwframeW / 2, bwframeH / 2)
     end
-  end
--- kitchen walls hitbox
-  if showDebug and screen == "kitchen" then
-    love.graphics.setColor(1, 0, 0, 0.4)
-    for i, wall in ipairs(kitchenwalls) do
-      love.graphics.rectangle("fill", wall.x, wall.y, wall.w, wall.h)
+end
+
+function love.draw()
+  love.graphics.setColor(1,1,1)
+-- intro
+  if screen == "intro" then
+    love.graphics.printf(string.sub(introlines[introindex], 1, introShown),100,250,600, "center")
+
+    -- kitchen
+    elseif screen == "kitchen" then
+      love.graphics.draw(kitchenbackground, 0, 0, 0, 2.5, 2.5) -- for that undertale vibe
+
+    -- pantry state
+    if pantryopen then
+      love.graphics.draw(pantryopenimg, 40, 0, 0, 2.5, 2.5)
+    elseif pantrynear  then
+      -- love.graphics.draw(pantrynearimg, 40, 0, 0, 2.5, 2.5)
     end
-    love.graphics.setColor(1, 1, 1)
-  end
+
+    -- basket on the lonely stool
+    if not basketpickedup then
+      love.graphics.draw(basketimg, basketstool.x, basketstool.y, 0, 2.5, 2.5)
+    end
+
+    drawbuns()
+
+    -- living room
+    elseif screen == "living" then
+      love.graphics.draw(livingbackground, 0, 0, 0, 2.5, 2.5)
+      drawbuns()
+    end
+
+-- kitchen walls hitbox
+  --if showDebug and screen == "kitchen" then
+    --love.graphics.setColor(1, 0, 0, 0.4)
+    --for i, wall in ipairs(kitchenwalls) do
+      --love.graphics.rectangle("fill", wall.x, wall.y, wall.w, wall.h)
+    --end
+    --love.graphics.setColor(1, 1, 1)
+  --end
 
   -- bunwife's hitbox
   --love.graphics.setColor(0, 1, 0, 0.5)
@@ -226,10 +259,10 @@ if key == "escape" then
       love.event.quit()
   end
 
-  -- show walls
-  if key == "f1" then
-    showDebug = not showDebug
-  end
+  --show walls
+  -- if key == "f1" then
+   -- showDebug = not showDebug
+  --end
 
   -- pantryopen
   if screen == "kitchen" and key == "e" and pantrynear and not pantryopen then
@@ -257,5 +290,12 @@ if screen == "intro" and key == "space" then
       direction = DOWN
       frame = 1
     end
+  end
+  if screen == "kitchen" and key == "e" and kldoornear then
+    screen = 'living'
+    walls = livingwalls
+    x, y = 120, 330
+    direction = RIGHT
+    frame = 1
   end
 end
