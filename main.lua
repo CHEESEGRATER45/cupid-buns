@@ -225,6 +225,30 @@ function drawbuns()
     end
 end
 
+
+function hint()
+  if screen == "kitchen" then
+    if pantrynear and not pantryopen then return "OPEN" end
+    if pantryopen and stoolnear and not basketpickedup then return "TAKE" end
+    if kldoornear then return "DOOR" end
+  elseif screen =="living" then
+    if lkdoornear then return "DOOR" end
+  end
+  return nil
+end
+
+function drawhint(label)
+  local text = "[E] " .. label
+  local w = font:getWidth(text) + 16
+  local location = 400 - w / 2
+
+  love.graphics.setColor(0, 0, 0, 0.75)
+  love.graphics.rectangle('fill', location, 562, w, 32)
+  love.graphics.setColor(1,1,1)
+  love.graphics.print(text, location +8, 570)
+end
+
+
 function love.draw()
   love.graphics.setColor(1,1,1)
 -- intro
@@ -263,7 +287,14 @@ function love.draw()
       love.graphics.rectangle("fill", wall.x, wall.y, wall.w, wall.h)
     end
     love.graphics.setColor(1, 1, 1)
+  -- E hint
   end
+  if screen == "kitchen" or screen =="living" then
+    local label = hint()
+    if label then drawhint(label) end
+  end
+
+
 
   -- bunwife's hitbox
   --love.graphics.setColor(0, 1, 0, 0.5)
@@ -276,7 +307,6 @@ function love.keypressed(key)
 if key == "escape" then
       love.event.quit()
   end
-
   --show walls
   if key == "f1" then
    showDebug = not showDebug
