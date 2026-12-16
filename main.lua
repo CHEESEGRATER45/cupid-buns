@@ -83,7 +83,11 @@ function love.load()
       {x = 0, y = 560, w = 800, h = 40}, -- bottom
       {x = 42, y= 462, w = 46, h= 82}, -- study desk
       {x = 95, y= 487, w = 35, h = 42 }, -- deskstool
-      {x =  580, y =340, w = 68, h = 55,} -- tv
+      {x =  580, y =340, w = 68, h = 55,}, -- tv
+      {x = 518, y = 438, w = 81, h = 45}, -- husbun (body)
+      {x = 566, y = 414, w= 28, h = 24}, -- husbun (ears)
+      {x = 545, y = 431, w=40, h=31}, -- orange cushion
+      {x = 575, y = 447, w = 40, h= 33}, -- pink cushion (hubun loves to eep on this one :3)
       }
     showDebug = false
 
@@ -108,8 +112,11 @@ function love.load()
 
   -- doors
   -- door kitchen --> living
-  kldoorzone = {x = 690, y = 300, w = 68, h = 120}
+  kldoorzone = {x = 752, y = 317, w = 6, h = 83}
   kldoornear = false
+  -- door living --> kitchen
+  lkdoorzone = {x=40, y=322, w=6, h=78}
+  lkdoornear = false
 
   -- Bunwife<33
   -- normal
@@ -117,7 +124,7 @@ function love.load()
   bunwifeSheet:setFilter("nearest", "nearest")
   bunwifeFrames, bwframeW, bwframeH = makeFrames(bunwifeSheet)
 
-  --angy
+  --angy >:(
   bunwifeAngySheet = love.graphics.newImage("sprites/bunwife_angy_walk_sheet.png")
   bunwifeAngySheet:setFilter("nearest","nearest")
   bunwifeAngyFrames, bwaframeW, bwaframeH = makeFrames(bunwifeAngySheet)
@@ -128,9 +135,14 @@ function love.load()
   bunwifeAngybasketFrames, bwabframeW, bwabframeH = makeFrames(bunwifeAngyBasketSheet)
 
   -- Husbun :3
+  -- normal
   husbunsheet = love.graphics.newImage("sprites/husbun_walk_sheet.png")
   husbunsheet:setFilter("nearest","nearest")
   husbunFrames, hbframeW, hbframeH = makeFrames(husbunsheet)
+  -- eppy Zzz...
+  husbuneppyimg = love.graphics.newImage("sprites/eepy_husbun.png")
+  husbuneppyimg:setFilter ("nearest","nearest")
+  husbuneppy = {x = 518, y = 414}
 
   -- normal
   DOWN, LEFT, RIGHT, UP = 1, 2, 3, 4
@@ -174,9 +186,14 @@ function love.update(dt)
     stoolzone
   )
 
-  kldoornear = overlaps(
+  kldoornear = screen == "kitchen" and overlaps(
     {x = x + hit.ox, y = y + hit.oy, w = hit.w, h=hit.h},
     kldoorzone
+  )
+
+  lkdoornear = screen == "living" and overlaps(
+    {x=x + hit.ox, y= y + hit.oy, w=hit.w, h=hit.h},
+    lkdoorzone
   )
 
   if moving then
@@ -235,17 +252,18 @@ function love.draw()
     -- living room
     elseif screen == "living" then
       love.graphics.draw(livingbackground, 0, 0, 0, 2.5, 2.5)
+      love.graphics.draw(husbuneppyimg, husbuneppy.x, husbuneppy.y, 0, 3, 3)
       drawbuns()
     end
 
--- kitchen walls hitbox
-  --if showDebug and screen == "kitchen" then
-    --love.graphics.setColor(1, 0, 0, 0.4)
-    --for i, wall in ipairs(kitchenwalls) do
-      --love.graphics.rectangle("fill", wall.x, wall.y, wall.w, wall.h)
-    --end
-    --love.graphics.setColor(1, 1, 1)
-  --end
+-- walls hitbox
+  if showDebug and (screen == "kitchen" or screen == "living") then
+    love.graphics.setColor(1, 0, 0, 0.4)
+    for i, wall in ipairs(walls) do
+      love.graphics.rectangle("fill", wall.x, wall.y, wall.w, wall.h)
+    end
+    love.graphics.setColor(1, 1, 1)
+  end
 
   -- bunwife's hitbox
   --love.graphics.setColor(0, 1, 0, 0.5)
@@ -260,9 +278,9 @@ if key == "escape" then
   end
 
   --show walls
-  -- if key == "f1" then
-   -- showDebug = not showDebug
-  --end
+  if key == "f1" then
+   showDebug = not showDebug
+  end
 
   -- pantryopen
   if screen == "kitchen" and key == "e" and pantrynear and not pantryopen then
@@ -286,16 +304,25 @@ if screen == "intro" and key == "space" then
       introShown = 0
     else
       screen = "kitchen"
-      x, y = 700, 330
+      x, y = 730, 330
       direction = DOWN
       frame = 1
     end
   end
+  -- k2l
   if screen == "kitchen" and key == "e" and kldoornear then
     screen = 'living'
     walls = livingwalls
     x, y = 120, 330
     direction = RIGHT
+    frame = 1
+  end
+  -- l2k
+    if screen == "living" and key == "e" and lkdoornear then
+    screen = "kitchen"
+    walls = kitchenwalls
+    x,y = 730,330
+    direction = LEFT
     frame = 1
   end
 end
