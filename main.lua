@@ -21,7 +21,7 @@ function hitswall(px, py)
       return true
     end
   end
-  return false
+    return false
 end
 
 function overlaps(a, b)
@@ -105,7 +105,9 @@ function love.load()
     husbunzone = {x=470, y=390, w=190, h=140}
     husbunstand = {x= 560, y=430}
     husbunDIRECTION = LEFT
-    husbunstandwall = {x=540, y=448, w=40, h=30}
+    player = "bunwife"
+    bunwifestand = {x = 470, y = 440}
+    bunwifestandhitbox = {x= 428, y = 458, w=36, h=30}
 
     showDebug = false
 
@@ -146,6 +148,10 @@ function love.load()
   bunwifeAngySheet = love.graphics.newImage("sprites/bunwife_angy_walk_sheet.png")
   bunwifeAngySheet:setFilter("nearest","nearest")
   bunwifeAngyFrames, bwaframeW, bwaframeH = makeFrames(bunwifeAngySheet)
+
+  bunwifeaStandingimg = love.graphics.newImage("sprites/bunwife_standing_angy.png")
+  bunwifeaStandingimg:setFilter("nearest", "nearest")
+  BwasW, bwasH = bunwifeaStandingimg:getDimensions()
 
   -- angy + carrying basket
   bunwifeAngyBasketSheet =love.graphics.newImage("sprites/bunwife_angy_basket_sheet.png")
@@ -236,7 +242,13 @@ function love.update(dt)
   end
 end
 
-function drawbuns()
+function drawbunwife()
+    if player == "husbun" then
+    drawstandingbunwife()
+    love.graphics.draw(husbunbasketsheet, husbunbasketFrames[direction][frame],
+    x,y, 0,3,3, hbbframeW / 2 , hbbframeH /2)
+    return end
+
     if basketpickedup then
     -- she angy + carry
     love.graphics.draw(bunwifeAngyBasketSheet, bunwifeAngybasketFrames[direction][frame],
@@ -253,6 +265,18 @@ function drawbuns()
     end
 end
 
+  function drawhusbun()
+    drawstandingbunwife()
+    love.graphics.draw(husbunbasketsheet, husbunbasketFrames[direction][frame],
+  x,y,0,3,3,hbbframeW/2, hbbframeH/2
+  )end
+
+   function drawstandingbunwife()
+    if screen == "living" then
+      love.graphics.draw(bunwifeaStandingimg,
+      bunwifestand.x, bunwifestand.y, 0, 3, 3, BwasW / 2, bwasH /2)
+   end
+end
 
 function hint()
   if screen == "kitchen" then
@@ -296,23 +320,18 @@ function love.draw()
     end
 
     -- basket on the lonely stool
-    if not basketpickedup then
+    if not basketpickedup and not basketgiven then
       love.graphics.draw(basketimg, basketstool.x, basketstool.y, 0, 2.5, 2.5)
     end
 
-    drawbuns()
+    drawbunwife()
 
     -- living room
     elseif screen == "living" then
       love.graphics.draw(livingbackground, 0, 0, 0, 2.5, 2.5)
-      if husbunawake then
-        love.graphics.draw(husbunbasketsheet, husbunbasketFrames[husbunDIRECTION][1],
-        husbunstand.x, husbunstand.y, 0, 3, 3, hbbframeW / 2, hbbframeH / 2
-      )
-      else
-        love.graphics.draw(husbuneppyimg, husbuneppy.x, husbuneppy.y, 0, 3, 3)
-      end
-      drawbuns()
+      if not husbunawake then
+      love.graphics.draw(husbuneppyimg, husbuneppy.x, husbuneppy.y, 0 , 3 ,3) end
+      drawbunwife()
     end
 
 -- walls hitbox
@@ -356,7 +375,7 @@ if key == "escape" then
     end
   end
   -- basket
-    if screen == "kitchen" and key == "e" and pantryopen and stoolnear and basketpickedup == false then
+    if screen == "kitchen" and key == "e" and pantryopen and stoolnear and basketpickedup == false and not basketgiven then
     basketpickedup = true
   end
   -- intro skip and close
@@ -400,9 +419,12 @@ if screen == "intro" and key == "space" then
       if livingwalls[j] == w then table.remove(livingwalls, j) end
     end
   end
-  table.insert(livingwalls, husbunstandwall)
-  x,y = 470,440
-  direction = DOWN
-  frame=1
+  table.insert(livingwalls, bunwifestandhitbox)
+  player = "husbun"
+    x, y = husbunstand.x, husbunstand.y
+    direction= husbunDIRECTION
+    frame=1
+    while hitswall(x,y) and y < 540  do y = y +1 end
+
   end
 end
