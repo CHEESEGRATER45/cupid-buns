@@ -32,6 +32,7 @@ end
 function love.load()
 
   x, y = 400, 300
+  DOWN, LEFT, RIGHT, UP = 1, 2, 3, 4
   -- hitbox
   hit = {ox = -42, oy = 18, w = 36, h = 30}
   -- font
@@ -84,11 +85,28 @@ function love.load()
       {x = 42, y= 462, w = 46, h= 82}, -- study desk
       {x = 95, y= 487, w = 35, h = 42 }, -- deskstool
       {x =  580, y =340, w = 68, h = 55,}, -- tv
-      {x = 518, y = 438, w = 81, h = 45}, -- husbun (body)
-      {x = 566, y = 414, w= 28, h = 24}, -- husbun (ears)
       {x = 545, y = 431, w=40, h=31}, -- orange cushion
       {x = 575, y = 447, w = 40, h= 33}, -- pink cushion (hubun loves to eep on this one :3)
       }
+
+    eepyBunwalls= {
+      {x = 518, y = 438, w = 81, h = 45}, -- husbun (body)
+      {x = 566, y = 414, w= 28, h = 24} -- husbun (ears)
+    }
+
+    for i, w in ipairs(eepyBunwalls) do
+     table.insert(livingwalls, w)
+    end
+
+    -- nuuu eep button >:(
+    husbunawake = false
+    basketgiven = false
+    husbunnear = false
+    husbunzone = {x=470, y=390, w=190, h=140}
+    husbunstand = {x= 560, y=430}
+    husbunDIRECTION = LEFT
+    husbunstandwall = {x=540, y=448, w=40, h=30}
+
     showDebug = false
 
   -- pantry
@@ -143,12 +161,16 @@ function love.load()
   husbuneppyimg = love.graphics.newImage("sprites/eepy_husbun.png")
   husbuneppyimg:setFilter ("nearest","nearest")
   husbuneppy = {x = 518, y = 414}
+  --  carrying basket
+  husbunbasketsheet = love.graphics.newImage("sprites/husbun_basket_sheet.png")
+  husbunbasketsheet:setFilter("nearest","nearest")
+  husbunbasketFrames, hbbframeW,hbbframeH = makeFrames(husbunbasketsheet)
 
-  -- normal
-  DOWN, LEFT, RIGHT, UP = 1, 2, 3, 4
+
   direction = DOWN
   frame = 1
   timer = 0
+
 
 end
 
@@ -196,6 +218,12 @@ function love.update(dt)
     lkdoorzone
   )
 
+  husbunnear = screen == "living" and not husbunawake and overlaps(
+    {x=x + hit.ox, y= y + hit.oy, w=hit.w, h=hit.h},
+    husbunzone
+  )
+
+
   if moving then
     timer = timer + dt
     if timer > 0.15 then
@@ -229,9 +257,10 @@ end
 function hint()
   if screen == "kitchen" then
     if pantrynear and not pantryopen then return "OPEN" end
-    if pantryopen and stoolnear and not basketpickedup then return "TAKE" end
+    if pantryopen and stoolnear and not basketpickedup and not basketgiven then return "TAKE" end
     if kldoornear then return "DOOR" end
   elseif screen =="living" then
+    if husbunnear and basketpickedup then return "GIVE" end
     if lkdoornear then return "DOOR" end
   end
   return nil
@@ -276,7 +305,13 @@ function love.draw()
     -- living room
     elseif screen == "living" then
       love.graphics.draw(livingbackground, 0, 0, 0, 2.5, 2.5)
-      love.graphics.draw(husbuneppyimg, husbuneppy.x, husbuneppy.y, 0, 3, 3)
+      if husbunawake then
+        love.graphics.draw(husbunbasketsheet, husbunbasketFrames[husbunDIRECTION][1],
+        husbunstand.x, husbunstand.y, 0, 3, 3, hbbframeW / 2, hbbframeH / 2
+      )
+      else
+        love.graphics.draw(husbuneppyimg, husbuneppy.x, husbuneppy.y, 0, 3, 3)
+      end
       drawbuns()
     end
 
@@ -354,5 +389,20 @@ if screen == "intro" and key == "space" then
     x,y = 730,330
     direction = LEFT
     frame = 1
+  end
+  -- wake husbun & give basket
+   if screen == "living" and key == "e" and husbunnear and basketpickedup then
+  husbunawake = true
+  basketpickedup = false
+  basketgiven = true
+  for i ,w in ipairs(eepyBunwalls) do
+    for j = #livingwalls, 1, -1 do
+      if livingwalls[j] == w then table.remove(livingwalls, j) end
+    end
+  end
+  table.insert(livingwalls, husbunstandwall)
+  x,y = 470,440
+  direction = DOWN
+  frame=1
   end
 end
