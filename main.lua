@@ -129,6 +129,12 @@ function love.load()
   stoolzone = {x =370, y=120, w=100, h=70}
   stoolnear = false
   basketpickedup = false
+  basketplaced = false
+  basketspot = {x=0,y=0, screen =nil}
+
+
+
+
 
   -- doors
   -- door kitchen --> living
@@ -244,9 +250,12 @@ end
 
 function drawbunwife()
     if player == "husbun" then
-    drawstandingbunwife()
-    love.graphics.draw(husbunbasketsheet, husbunbasketFrames[direction][frame],
-    x,y, 0,3,3, hbbframeW / 2 , hbbframeH /2)
+    if y >= bunwifestand.y then drawstandingbunwife() end
+    local sheet, frames, fw , fh = husbunbasketsheet, husbunbasketFrames, hbbframeW, hbbframeH
+    if not carrying() then sheet, frames, fw ,fh = husbunsheet, husbunFrames, hbbframeW, hbbframeH end
+    love.graphics.draw(sheet, frames[direction][frame], x, y, 0,3,3,fw / 2, fh / 2)
+
+    if y< bunwifestand.y then drawstandingbunwife() end
     return end
 
     if basketpickedup then
@@ -276,22 +285,34 @@ end
       love.graphics.draw(bunwifeaStandingimg,
       bunwifestand.x, bunwifestand.y, 0, 3, 3, BwasW / 2, bwasH /2)
    end
+  end
+
+  function carrying()
+  return basketpickedup or (basketgiven and not basketplaced)
+end
+
+
+function drawplacedbasket()
+  if basketplaced and basketspot.screen == screen then
+    love.graphics.draw(basketimg, basketspot.x ,basketspot.y, 0, 2.5, 2.5)
+  end
 end
 
 function hint()
   if screen == "kitchen" then
-    if pantrynear and not pantryopen then return "OPEN" end
-    if pantryopen and stoolnear and not basketpickedup and not basketgiven then return "TAKE" end
-    if kldoornear then return "DOOR" end
-  elseif screen =="living" then
-    if husbunnear and basketpickedup then return "GIVE" end
-    if lkdoornear then return "DOOR" end
+    if pantrynear and not pantryopen then return "OPEN" ,"E" end
+    if pantryopen and stoolnear and not basketpickedup and not basketgiven and not basketplaced then return "TAKE","E" end
+    if kldoornear then return "DOOR","E" end
+  elseif screen == 'living' then
+    if husbunnear and basketpickedup then return "AWAKE", "E" end
+    if lkdoornear then return "DOOR", "E"end
   end
+  if carrying() then return "PUT DOWN", "Q" end
   return nil
 end
 
-function drawhint(label)
-  local text = "[E] " .. label
+function drawhint(label , key)
+  local text = "["..key.."] " .. label
   local w = font:getWidth(text) + 16
   local location = 400 - w / 2
 
@@ -320,17 +341,21 @@ function love.draw()
     end
 
     -- basket on the lonely stool
-    if not basketpickedup and not basketgiven then
+    if not basketpickedup and not basketgiven and not basketplaced then
       love.graphics.draw(basketimg, basketstool.x, basketstool.y, 0, 2.5, 2.5)
     end
 
+    drawplacedbasket()
     drawbunwife()
+
 
     -- living room
     elseif screen == "living" then
       love.graphics.draw(livingbackground, 0, 0, 0, 2.5, 2.5)
       if not husbunawake then
       love.graphics.draw(husbuneppyimg, husbuneppy.x, husbuneppy.y, 0 , 3 ,3) end
+
+      drawplacedbasket()
       drawbunwife()
     end
 
@@ -344,11 +369,9 @@ function love.draw()
   -- E hint
   end
   if screen == "kitchen" or screen =="living" then
-    local label = hint()
-    if label then drawhint(label) end
+    local label, key = hint()
+    if label then drawhint(label, key) end
   end
-
-
 
   -- bunwife's hitbox
   --love.graphics.setColor(0, 1, 0, 0.5)
@@ -374,8 +397,8 @@ if key == "escape" then
       y = pantrywall.y + pantrywall.h - hit.oy + 1
     end
   end
-  -- basket
-    if screen == "kitchen" and key == "e" and pantryopen and stoolnear and basketpickedup == false and not basketgiven then
+  -- basket pickup
+    if screen == "kitchen" and key == "e" and pantryopen and stoolnear and basketpickedup == false and not basketgiven and not basketplaced then
     basketpickedup = true
   end
   -- intro skip and close
@@ -425,6 +448,13 @@ if screen == "intro" and key == "space" then
     direction= husbunDIRECTION
     frame=1
     while hitswall(x,y) and y < 540  do y = y +1 end
-
   end
+    -- put down basket
+  if (screen == 'kitchen' or screen == 'living') and key == "q" and carrying() then
+    local bw, bh = basketimg:getDimensions()
+    basketspot = {x= x-bw*1.25, y=y+40- bh*2.5, screen = screen}
+    basketplaced = true
+    basketpickedup= false
+  end
+
 end
