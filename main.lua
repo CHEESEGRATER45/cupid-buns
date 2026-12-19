@@ -57,7 +57,9 @@ function love.load()
   -- living room
     livingbackground = love.graphics.newImage("sprites/living_room_bg.png")
     livingbackground:setFilter("nearest", "nearest")
-
+  -- garden
+  gardenbackground = love.graphics.newImage("sprites/garden_bg.png")
+  gardenbackground:setFilter("nearest", "nearest")
 
   -- walls
 
@@ -93,6 +95,24 @@ function love.load()
       {x = 518, y = 438, w = 81, h = 45}, -- husbun (body)
       {x = 566, y = 414, w= 28, h = 24} -- husbun (ears)
     }
+
+      gardenwalls = {
+    {x= 0, y=0, w = 800, h= 196 }, -- burrow
+    {x=0, y=0, w=10, h= 600}, -- left side
+    {x=790, y=0, w=10, h=600}, -- right side
+    {x=0, y=590, w=800, h=1},   -- bottom
+    {x= 30, y = 160, w= 135, h = 70}, -- bush (left)
+    {x=745, y= 160, w= 55, h=70}, -- bush (right)
+    {x=12, y=238, w=76, h = 40}, -- container
+    {x=463, y=400, w=116, h=90}, -- table
+    {x= 425, y=395, w=35, h=32}, -- stool1
+    {x= 408, y=458, w=35, h=32} , -- stool2
+    {x=727, y =271, w=16, h=24}, -- bridge post 1
+    {x=727, y =363, w=16, h=34}  -- bridge post 2
+
+
+
+      }
 
     for i, w in ipairs(eepyBunwalls) do
      table.insert(livingwalls, w)
@@ -138,12 +158,25 @@ function love.load()
 
 
   -- doors
+
   -- door kitchen --> living
   kldoorzone = {x = 752, y = 317, w = 6, h = 83}
   kldoornear = false
+
   -- door living --> kitchen
   lkdoorzone = {x=40, y=322, w=6, h=78}
   lkdoornear = false
+
+  -- door living --> garden
+  lgdoorzone = {x=350, y=120, w=110, h=50}
+  lgdoornear = false
+
+  -- door garden -- living
+  gldoorzone = {x=340, y=196, w=100, h=45}
+  gldoornear = false
+
+
+  -- door garden --> living
 
   -- Bunwife<33
   -- normal
@@ -231,10 +264,22 @@ function love.update(dt)
     lkdoorzone
   )
 
+  lgdoornear = screen == "living" and overlaps(
+    {x=x + hit.ox, y= y + hit.oy, w=hit.w, h=hit.h},
+    lgdoorzone
+  )
+
+  gldoornear = screen == "garden" and overlaps(
+    {x=x + hit.ox, y= y + hit.oy, w=hit.w, h=hit.h},
+    gldoorzone
+  )
+
   husbunnear = screen == "living" and not husbunawake and overlaps(
     {x=x + hit.ox, y= y + hit.oy, w=hit.w, h=hit.h},
     husbunzone
   )
+
+
 
   local bw, bh = basketimg:getDimensions()
   basketnear = basketplaced and basketspot.screen == screen and overlaps(
@@ -313,7 +358,11 @@ function hint()
   elseif screen == 'living' then
     if husbunnear and basketpickedup then return "AWAKE", "E" end
     if lkdoornear then return "DOOR", "E"end
+    if lgdoornear then return "DOOR", "E"end
+  elseif screen == "garden" then
+    if gldoornear then return "DOOR", "E" end
   end
+
   if carrying() then return "PUT DOWN", "Q" end
   if basketnear and not carrying() then return "TAKE", "E" end
   return nil
@@ -365,10 +414,17 @@ function love.draw()
 
       drawplacedbasket()
       drawbunwife()
-    end
+
+
+  -- garden
+  elseif screen == "garden" then
+    love.graphics.draw(gardenbackground,  0, 0, 0, 2.5, 2.5)
+    drawplacedbasket()
+  drawbunwife()
+  end
 
 -- walls hitbox
-  if showDebug and (screen == "kitchen" or screen == "living") then
+  if showDebug and (screen == "kitchen" or screen == "living" or screen =='garden') then
     love.graphics.setColor(1, 0, 0, 0.4)
     for i, wall in ipairs(walls) do
       love.graphics.rectangle("fill", wall.x, wall.y, wall.w, wall.h)
@@ -376,7 +432,7 @@ function love.draw()
     love.graphics.setColor(1, 1, 1)
   -- E hint
   end
-  if screen == "kitchen" or screen =="living" then
+  if screen == "kitchen" or screen =="living" or screen== "garden" then
     local label, key = hint()
     if label then drawhint(label, key) end
   end
@@ -440,6 +496,26 @@ if screen == "intro" and key == "space" then
     direction = LEFT
     frame = 1
   end
+
+-- l2g
+  if screen == "living" and key == "e" and lgdoornear then
+    screen = "garden"
+    walls = gardenwalls
+    x, y = 414, 232
+    direction = DOWN
+    frame =1
+
+  end
+
+  -- g2l
+  if screen == "garden" and key == "e" and gldoornear then
+    screen = "living"
+    walls = gardenwalls
+    x, y = 432, 160
+    direction = DOWN
+    frame =1
+  end
+
   -- wake husbun & give basket
    if screen == "living" and key == "e" and husbunnear and basketpickedup then
   husbunawake = true
@@ -458,7 +534,7 @@ if screen == "intro" and key == "space" then
     while hitswall(x,y) and y < 540  do y = y +1 end
   end
     -- put down basket
-  if (screen == 'kitchen' or screen == 'living') and key == "q" and carrying() then
+  if screen == "garden" and key == "q" and carrying() then
     local bw, bh = basketimg:getDimensions()
     basketspot = {x= x-bw*1.25, y=y+40- bh*2.5, screen = screen}
     basketplaced = true
