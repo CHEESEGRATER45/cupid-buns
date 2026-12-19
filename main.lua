@@ -131,6 +131,7 @@ function love.load()
   basketpickedup = false
   basketplaced = false
   basketspot = {x=0,y=0, screen =nil}
+  basketnear = false
 
 
 
@@ -235,6 +236,12 @@ function love.update(dt)
     husbunzone
   )
 
+  local bw, bh = basketimg:getDimensions()
+  basketnear = basketplaced and basketspot.screen == screen and overlaps(
+    {x=x+hit.ox, y=y+hit.oy, w=hit.w, h=hit.h},
+    {x=basketspot.x - 20, y=basketspot.y -20, w=bw*2.5+40, h=bh*2.5+60}
+  )
+
 
   if moving then
     timer = timer + dt
@@ -308,6 +315,7 @@ function hint()
     if lkdoornear then return "DOOR", "E"end
   end
   if carrying() then return "PUT DOWN", "Q" end
+  if basketnear and not carrying() then return "TAKE", "E" end
   return nil
 end
 
@@ -457,4 +465,9 @@ if screen == "intro" and key == "space" then
     basketpickedup= false
   end
 
+  -- pick up placed basket
+  if key == "e" and basketnear and not carrying() then
+    basketplaced = false
+    basketpickedup = true
+  end
 end
