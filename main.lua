@@ -163,6 +163,10 @@ function love.load()
   -- rotten
   rcarrotimg =love.graphics.newImage("sprites/rotten_carrot.png")
   rcarrotimg:setFilter("nearest","nearest")
+  -- icon
+  carroticon = love.graphics.newImage("sprites/carrot_icon.png")
+  carroticon:setFilter("nearest", "nearest" )
+
   carrotfarm = {
     {x= 81, y=312, row =1},
     {x =163, y=319, row =1},
@@ -246,6 +250,10 @@ function love.load()
   husbunbasketsheet = love.graphics.newImage("sprites/husbun_basket_sheet.png")
   husbunbasketsheet:setFilter("nearest","nearest")
   husbunbasketFrames, hbbframeW,hbbframeH = makeFrames(husbunbasketsheet)
+  -- carring full basket
+  husbunbasketfsheet = love.graphics.newImage("sprites/husbun_basket_full_sheet.png")
+  husbunbasketfsheet: setFilter("nearest","nearest")
+  husbunbasketfFrames, hbbffW, hbbffH = makeFrames(husbunbasketfsheet)
 
 
   direction = DOWN
@@ -353,11 +361,18 @@ end
 function drawbunwife()
     if player == "husbun" then
     if y >= bunwifestand.y then drawstandingbunwife() end
-    local sheet, frames, fw , fh = husbunbasketsheet, husbunbasketFrames, hbbframeW, hbbframeH
-    if not carrying() then sheet, frames, fw ,fh = husbunsheet, husbunFrames, hbbframeW, hbbframeH end
-    love.graphics.draw(sheet, frames[direction][frame], x, y, 0,3,3,fw / 2, fh / 2)
-
-    if y< bunwifestand.y then drawstandingbunwife() end
+    -- nuu basket
+    local sheet, frames, fw , fh = husbunsheet, husbunFrames, hbframeW, hbframeH
+    if carrying()  then
+      -- empty basket
+      sheet, frames, fw, fh= husbunbasketsheet,husbunbasketFrames,  hbbframeW, hbbframeH
+      -- got carrots :3
+      if carrotinbasket >= maxcarrotinbasket then
+        sheet, frames, fw, fh = husbunbasketfsheet, husbunbasketfFrames , hbbffW, hbbffH
+      end
+    end
+    love.graphics.draw(sheet, frames[direction][frame], x, y, 0, 3, 3, fw / 2, fh / 2)
+    if y < bunwifestand.y then drawstandingbunwife()end
     return end
 
     if basketpickedup then
@@ -441,6 +456,19 @@ function drawhint(label , key)
   love.graphics.print(text, location +8, 570)
 end
 
+function drawcounter()
+  local text = carrotinbasket .. "/" .. maxcarrotinbasket
+  local iw, ih = carroticon:getDimensions()
+  local s = 2.5
+  local w = iw*s + font:getWidth(text) + 28
+
+  love.graphics.setColor(0,0,0,0.75)
+  love.graphics.rectangle("fill",10,10,w,32)
+  love.graphics.setColor(1,1,1)
+  love.graphics.draw(carroticon, 18, 26 -ih*s/2, 0, s,s)
+  love.graphics.print(text, 18 + iw*s + 8, 18)
+end
+
 
 function love.draw()
   love.graphics.setColor(1,1,1)
@@ -499,6 +527,9 @@ function love.draw()
     local label, key = hint()
     if label then drawhint(label, key) end
   end
+
+  -- carrot counter
+  if screen == "garden" and player == "husbun" and carrying() then drawcounter() end
 
   -- bunwife's hitbox
   --love.graphics.setColor(0, 1, 0, 0.5)
