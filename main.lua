@@ -61,6 +61,8 @@ function love.load()
   gardenbackground = love.graphics.newImage("sprites/garden_bg.png")
   gardenbackground:setFilter("nearest", "nearest")
 
+
+
   -- walls
 
 
@@ -153,8 +155,31 @@ function love.load()
   basketspot = {x=0,y=0, screen =nil}
   basketnear = false
 
+  -- carrot
+
+  -- normal
+  carrotimg = love.graphics.newImage("sprites/carrot.png")
+  carrotimg:setFilter("nearest","nearest")
+
+  -- rotten
+  rcarrotimg =love.graphics.newImage("sprites/rotten_carrot.png")
+  rcarrotimg:setFilter("nearest","nearest")
+
+  carrotfarm = {
+    {x= 81, y=312},
+    {x =163, y=319},
+    {x=121, y= 344},
+    {x= 76, y=366},
+    {x=166, y=374},
+    {x=112, y=404, rotten=true}, -- rotten one :(
+    {x=173, y=429},
+    {x=73, y=451},
+    {x=128, y=462},
+    {x=95, y=510},
+    {x=172, y=508},
 
 
+  }
 
 
   -- doors
@@ -350,6 +375,15 @@ function drawplacedbasket()
   end
 end
 
+function drawcarrots()
+  for i,c in pairs(carrotfarm) do
+    local img = carrotimg
+    if c.rotten then img = rcarrotimg end
+    local cw, ch =img:getDimensions()
+    love.graphics.draw(img,c.x, c.y, 0, 2.5, 2.5, cw/2, ch)
+  end
+end
+
 function hint()
   if screen == "kitchen" then
     if pantrynear and not pantryopen then return "OPEN" ,"E" end
@@ -419,8 +453,9 @@ function love.draw()
   -- garden
   elseif screen == "garden" then
     love.graphics.draw(gardenbackground,  0, 0, 0, 2.5, 2.5)
+    drawcarrots()
     drawplacedbasket()
-  drawbunwife()
+    drawbunwife()
   end
 
 -- walls hitbox
@@ -510,7 +545,7 @@ if screen == "intro" and key == "space" then
   -- g2l
   if screen == "garden" and key == "e" and gldoornear then
     screen = "living"
-    walls = gardenwalls
+    walls = livingwalls
     x, y = 432, 160
     direction = DOWN
     frame =1
@@ -534,7 +569,7 @@ if screen == "intro" and key == "space" then
     while hitswall(x,y) and y < 540  do y = y +1 end
   end
     -- put down basket
-  if screen == "garden" and key == "q" and carrying() then
+  if key == "q" and carrying() then
     local bw, bh = basketimg:getDimensions()
     basketspot = {x= x-bw*1.25, y=y+40- bh*2.5, screen = screen}
     basketplaced = true
