@@ -1,6 +1,6 @@
 Huge shoutout too...
 
-Font: Press Start 2P
+Intro and Outrofont Font: Press Start 2P
 The Press Start 2P Projects Authors
 SIL Open Font License 1.1
 
@@ -85,5 +85,8 @@ Bush: Free Pixel Art Flower Pack by karsiori, CC0
 Empty comtainer (Garden): Pixel-Art Interiors by FloatFloatArt
 (dreamypixelart.itch.io/pixel-art-interiors)
 ( idk just used it for no reason ToT )
+
+Title Font: HappySalvaje by pixel_Salvaje
+(https://pixel-salvaje.itch.io/free-font-happysalvaje)
 
 Everything else: Made with love <33

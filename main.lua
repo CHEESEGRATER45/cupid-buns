@@ -49,6 +49,18 @@ function love.load()
   introShown = 0
   introTimer = 0
 
+
+  -- outro
+  outrolines= {
+    "Bunwife cooks the stew with all her heart.",
+    "The stew is perfect. Bunwife eats 75% of it.",
+    "Husbun notices. He loves it. (secretly) :3",
+    "THE END"
+  }
+  outroindex = 1
+  outroShown = 0
+  outrotimer = 0
+
   -- backgrounds :3
 
   -- kitchen
@@ -148,6 +160,9 @@ function love.load()
   basketimg = love.graphics.newImage("sprites/basket.png")
   basketimg:setFilter("nearest", "nearest")
   basketstool = {x=402, y=88}
+  basketfullimg = love.graphics.newImage("sprites/basket_full.png")
+  basketfullimg:setFilter("nearest", "nearest")
+  basketfullstool =false
   stoolzone = {x =370, y=120, w=100, h=70}
   stoolnear = false
   basketpickedup = false
@@ -159,8 +174,13 @@ function love.load()
   bunwifezone = {x = 400, y = 390, w=140, h = 130 }
   husbunspot = nil
 
-  -- carrot
 
+  -- cook at the drawer
+  cooknear = false
+  cookzone = {x=240, y=120, w=125, h=50}
+
+
+  -- carrot
   -- normal
   carrotimg = love.graphics.newImage("sprites/carrot.png")
   carrotimg:setFilter("nearest","nearest")
@@ -276,11 +296,19 @@ end
 
 function love.update(dt)
   -- Runs every frame. dt is the time since the last frame, in seconds.
+  -- intro
   if screen == "intro" then
      introTimer = introTimer +dt
      introShown = math.floor(introTimer * 40)
   return
   end
+  -- outro
+    if screen == "outro" then
+     outrotimer = outrotimer +dt
+     outroShown = math.floor(outrotimer * 40)
+  return
+  end
+
 
   local speed = 250
   local moving = false
@@ -353,6 +381,11 @@ function love.update(dt)
     bunwifezone
   )
 
+  cooknear = screen == "kitchen" and player =="bunwife" and basketfullstool and overlaps(
+    {x=x + hit.ox, y= y + hit.oy, w=hit.w, h=hit.h}, cookzone
+  )
+
+
   local bw, bh = basketimg:getDimensions()
   basketnear = basketplaced and basketspot.screen == screen and overlaps(
     {x=x+hit.ox, y=y+hit.oy, w=hit.w, h=hit.h},
@@ -389,7 +422,7 @@ function drawbunwife()
     if y < bunwifestand.y then drawstandingbunwife()end
     return end
 
-    if basketreturned then
+    if basketreturned and not basketfullstool then
     love.graphics.draw(bunwifefullbasketsheet, bunwifefullbasketFrames[direction][frame],
         x, y, 0,3,3, bwfframeW/2, bwfframeH/2)
 
@@ -399,7 +432,7 @@ function drawbunwife()
         x, y, 0, 3, 3, bwabframeW / 2, bwabframeH / 2)
 
     -- bunwife angy state >:(
-    elseif pantryopen then
+    elseif pantryopen  and not basketfullstool then
     love.graphics.draw(bunwifeAngySheet, bunwifeAngyFrames[direction][frame],
       x, y, 0, 3, 3, bwaframeW / 2, bwaframeH / 2)
     else
@@ -450,6 +483,8 @@ function hint()
     if pantryopen and stoolnear and not basketpickedup and not basketgiven
     and not basketplaced and not basketreturned then return "TAKE","E" end
     if kldoornear then return "DOOR","E" end
+    if basketreturned and stoolnear and not  basketfullstool then return "PLACE","E" end
+    if cooknear then return "COOK" ,"E" end
   elseif screen == 'living' then
     if husbunnear and basketpickedup then return "AWAKE", "E" end
     if lkdoornear then return "DOOR", "E"end
@@ -512,6 +547,8 @@ function love.draw()
       love.graphics.draw(basketimg, basketstool.x, basketstool.y, 0, 2.5, 2.5)
     end
 
+    -- full basket on stool
+    if basketfullstool then love.graphics.draw(basketfullimg, basketstool.x, basketstool.y , 0, 2.5, 2.5) end
     drawplacedbasket()
     drawbunwife()
 
@@ -537,6 +574,13 @@ function love.draw()
     drawplacedbasket()
     drawbunwife()
   end
+
+
+ -- outro
+  if screen == "outro" then
+    love.graphics.printf(string.sub(outrolines[outroindex],1,outroShown),100, 250, 600, "center" )
+  end
+
 
 -- walls hitbox
   if showDebug and (screen == "kitchen" or screen == "living" or screen =='garden') then
@@ -679,6 +723,29 @@ if screen == "intro" and key == "space" then
     carrotinbasket = carrotinbasket+1
     carrotnear = nil
   end
+  -- placing the full basket on the stool
+  if screen == "kitchen" and key == "e" and  basketreturned and stoolnear and not basketfullstool then basketfullstool = true end
+
+
+  --cook
+  if screen == "kitchen" and key == "e" and cooknear then
+    screen = "outro"
+    outroindex = 1
+    outroShown = 0
+    outrotimer = 0
+  end
+
+  -- outro skip
+  if screen == "outro" and key == "space" then
+    if outroShown < #outrolines[outroindex] then
+      outrotimer = 999
+    elseif outroindex < #outrolines then
+      outroindex = outroindex + 1
+      outrotimer = 0
+      outroShown = 0
+    end
+  end
+
 
 --     -- put down basket
 --   if key == "q" and carrying() then
