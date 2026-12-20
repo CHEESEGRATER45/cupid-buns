@@ -160,26 +160,36 @@ function love.load()
   -- normal
   carrotimg = love.graphics.newImage("sprites/carrot.png")
   carrotimg:setFilter("nearest","nearest")
-
   -- rotten
   rcarrotimg =love.graphics.newImage("sprites/rotten_carrot.png")
   rcarrotimg:setFilter("nearest","nearest")
-
   carrotfarm = {
-    {x= 81, y=312},
-    {x =163, y=319},
-    {x=121, y= 344},
-    {x= 76, y=366},
-    {x=166, y=374},
-    {x=112, y=404, rotten=true}, -- rotten one :(
-    {x=173, y=429},
-    {x=73, y=451},
-    {x=128, y=462},
-    {x=95, y=510},
-    {x=172, y=508},
+    {x= 81, y=312, row =1},
+    {x =163, y=319, row =1},
 
+    {x=121, y= 344, row=2},
+    {x= 76, y=366, row=2},
+    {x=166, y=374, row=2},
 
+    {x=112, y=404, row=3, rotten=true}, -- rotten one :(
+    {x=173, y=429, row=3},
+    {x=73, y=451, row=3},
+    {x=128, y=462, row =3},
+
+    {x=95, y=510, row=4},
+    {x=172, y=508, row=4},
   }
+  carrotrows = {
+    {x=30, y=290, w=180, h=50},
+    {x=30, y=340, w=180, h=60},
+    {x=30, y=400, w=180, h=65},
+    {x=30, y=465, w=180, h=70},
+  }
+  carrotnear = nil
+  -- carrotheld = 0
+  -- maxhold = 2
+  carrotinbasket = 0
+  maxcarrotinbasket = 10
 
 
   -- doors
@@ -299,6 +309,21 @@ function love.update(dt)
     gldoorzone
   )
 
+  carrotnear = nil
+  if screen == "garden" and player == "husbun" and carrying() and carrotinbasket < maxcarrotinbasket then
+    for r, zone in pairs(carrotrows) do
+      if overlaps({x=x+hit.ox, y=y+hit.oy, w=hit.w, h=hit.h}, zone) then
+        for i, c in pairs(carrotfarm) do
+          if c.row == r and not c.picked then
+            carrotnear = i
+            break
+          end
+        end
+        if carrotnear then break end
+      end
+    end
+  end
+
   husbunnear = screen == "living" and not husbunawake and overlaps(
     {x=x + hit.ox, y= y + hit.oy, w=hit.w, h=hit.h},
     husbunzone
@@ -377,10 +402,12 @@ end
 
 function drawcarrots()
   for i,c in pairs(carrotfarm) do
-    local img = carrotimg
-    if c.rotten then img = rcarrotimg end
-    local cw, ch =img:getDimensions()
-    love.graphics.draw(img,c.x, c.y, 0, 2.5, 2.5, cw/2, ch)
+    if not c.picked then
+      local img = carrotimg
+      if c.rotten then img = rcarrotimg end
+      local cw, ch =img:getDimensions()
+      love.graphics.draw(img,c.x, c.y, 0, 2.5, 2.5, cw/2, ch)
+    end
   end
 end
 
@@ -394,11 +421,12 @@ function hint()
     if lkdoornear then return "DOOR", "E"end
     if lgdoornear then return "DOOR", "E"end
   elseif screen == "garden" then
+    if carrotnear then return "PICK", "E"end
     if gldoornear then return "DOOR", "E" end
   end
 
-  if carrying() then return "PUT DOWN", "Q" end
-  if basketnear and not carrying() then return "TAKE", "E" end
+  -- if carrying() then return "PUT DOWN", "Q" end
+  -- if basketnear and not carrying() then return "TAKE", "E" end
   return nil
 end
 
@@ -568,17 +596,25 @@ if screen == "intro" and key == "space" then
     frame=1
     while hitswall(x,y) and y < 540  do y = y +1 end
   end
-    -- put down basket
-  if key == "q" and carrying() then
-    local bw, bh = basketimg:getDimensions()
-    basketspot = {x= x-bw*1.25, y=y+40- bh*2.5, screen = screen}
-    basketplaced = true
-    basketpickedup= false
+
+  -- pick up  a carrot
+  if key == "e" and carrotnear then
+    carrotfarm[carrotnear].picked = true
+    carrotinbasket = carrotinbasket+1
+    carrotnear = nil
   end
 
-  -- pick up placed basket
-  if key == "e" and basketnear and not carrying() then
-    basketplaced = false
-    basketpickedup = true
-  end
+--     -- put down basket
+--   if key == "q" and carrying() then
+--     local bw, bh = basketimg:getDimensions()
+--     basketspot = {x= x-bw*1.25, y=y+40- bh*2.5, screen = screen}
+--     basketplaced = true
+--     basketpickedup= false
+--   end
+
+--   -- pick up placed basket
+--   if key == "e" and basketnear and not carrying() then
+--     basketplaced = false
+--     basketpickedup = true
+--   end
 end
