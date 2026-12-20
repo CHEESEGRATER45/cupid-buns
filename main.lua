@@ -447,7 +447,8 @@ end
 function hint()
   if screen == "kitchen" then
     if pantrynear and not pantryopen then return "OPEN" ,"E" end
-    if pantryopen and stoolnear and not basketpickedup and not basketgiven and not basketplaced then return "TAKE","E" end
+    if pantryopen and stoolnear and not basketpickedup and not basketgiven
+    and not basketplaced and not basketreturned then return "TAKE","E" end
     if kldoornear then return "DOOR","E" end
   elseif screen == 'living' then
     if husbunnear and basketpickedup then return "AWAKE", "E" end
@@ -507,7 +508,7 @@ function love.draw()
     end
 
     -- basket on the lonely stool
-    if not basketpickedup and not basketgiven and not basketplaced then
+    if not basketpickedup and not basketgiven and not basketplaced and not basketreturned then
       love.graphics.draw(basketimg, basketstool.x, basketstool.y, 0, 2.5, 2.5)
     end
 
@@ -579,7 +580,9 @@ if key == "escape" then
     end
   end
   -- basket pickup
-    if screen == "kitchen" and key == "e" and pantryopen and stoolnear and basketpickedup == false and not basketgiven and not basketplaced then
+    if screen == "kitchen" and key == "e" and pantryopen and stoolnear
+    and basketpickedup == false and not basketgiven and not basketplaced
+    and not basketreturned  then
     basketpickedup = true
   end
   -- intro skip and close
@@ -661,10 +664,13 @@ if screen == "intro" and key == "space" then
     for j = #livingwalls, 1,-1 do
       if livingwalls[j] == bunwifestandhitbox then table.remove(livingwalls, j) end
     end
+    table.insert(livingwalls, {x =x-48, y=y-39, w=48, h=87})
     player = "bunwife"
     x,y = bunwifestand.x , bunwifestand.y
     direction = DOWN
     frame=1
+    while hitswall(x,y) and y<540 do y = y+1
+    end
   end
 
   -- pick up  a carrot
