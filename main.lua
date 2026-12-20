@@ -154,6 +154,10 @@ function love.load()
   basketplaced = false
   basketspot = {x=0,y=0, screen =nil}
   basketnear = false
+  basketreturned = false
+  bunwifenear = false
+  bunwifezone = {x = 400, y = 390, w=140, h = 130 }
+  husbunspot = nil
 
   -- carrot
 
@@ -222,6 +226,11 @@ function love.load()
   bunwifeSheet = love.graphics.newImage("sprites/bunwife_walk_sheet.png")
   bunwifeSheet:setFilter("nearest", "nearest")
   bunwifeFrames, bwframeW, bwframeH = makeFrames(bunwifeSheet)
+  -- carry full basket
+  bunwifefullbasketsheet = love.graphics.newImage("sprites/bunwife_basket_full_sheet.png")
+  bunwifefullbasketsheet: setFilter("nearest", "nearest")
+  bunwifefullbasketFrames, bwfframeW, bwfframeH = makeFrames(bunwifefullbasketsheet)
+
 
   --angy >:(
   bunwifeAngySheet = love.graphics.newImage("sprites/bunwife_angy_walk_sheet.png")
@@ -236,6 +245,8 @@ function love.load()
   bunwifeAngyBasketSheet =love.graphics.newImage("sprites/bunwife_angy_basket_sheet.png")
   bunwifeAngyBasketSheet:setFilter("nearest","nearest")
   bunwifeAngybasketFrames, bwabframeW, bwabframeH = makeFrames(bunwifeAngyBasketSheet)
+
+
 
   -- Husbun :3
   -- normal
@@ -337,7 +348,10 @@ function love.update(dt)
     husbunzone
   )
 
-
+  bunwifenear = screen == "living" and player == "husbun" and not basketreturned and carrotinbasket >= maxcarrotinbasket and overlaps(
+    {x=x + hit.ox, y= y + hit.oy, w=hit.w, h=hit.h},
+    bunwifezone
+  )
 
   local bw, bh = basketimg:getDimensions()
   basketnear = basketplaced and basketspot.screen == screen and overlaps(
@@ -375,7 +389,11 @@ function drawbunwife()
     if y < bunwifestand.y then drawstandingbunwife()end
     return end
 
-    if basketpickedup then
+    if basketreturned then
+    love.graphics.draw(bunwifefullbasketsheet, bunwifefullbasketFrames[direction][frame],
+        x, y, 0,3,3, bwfframeW/2, bwfframeH/2)
+
+    elseif basketpickedup then
     -- she angy + carry
     love.graphics.draw(bunwifeAngyBasketSheet, bunwifeAngybasketFrames[direction][frame],
         x, y, 0, 3, 3, bwabframeW / 2, bwabframeH / 2)
@@ -435,6 +453,7 @@ function hint()
     if husbunnear and basketpickedup then return "AWAKE", "E" end
     if lkdoornear then return "DOOR", "E"end
     if lgdoornear then return "DOOR", "E"end
+    if bunwifenear then return "GIVE", "E" end
   elseif screen == "garden" then
     if carrotnear then return "PICK", "E"end
     if gldoornear then return "DOOR", "E" end
@@ -501,6 +520,10 @@ function love.draw()
       love.graphics.draw(livingbackground, 0, 0, 0, 2.5, 2.5)
       if not husbunawake then
       love.graphics.draw(husbuneppyimg, husbuneppy.x, husbuneppy.y, 0 , 3 ,3) end
+
+      if husbunspot then
+      love.graphics.draw(husbunsheet, husbunFrames[husbunspot.direction][1],
+          husbunspot.x, husbunspot.y, 0,3,3, hbframeW /2, hbframeH/2) end
 
       drawplacedbasket()
       drawbunwife()
@@ -626,6 +649,22 @@ if screen == "intro" and key == "space" then
     direction= husbunDIRECTION
     frame=1
     while hitswall(x,y) and y < 540  do y = y +1 end
+  end
+
+  -- giveing  bunwife the basket after collecting carrots :3
+    if screen == "living" and key == "e" and bunwifenear then
+    husbunspot = {x=x, y=y, direction = DOWN}
+    basketreturned = true
+    basketgiven = false
+    basketpickedup = false
+    -- she can walk again!!
+    for j = #livingwalls, 1,-1 do
+      if livingwalls[j] == bunwifestandhitbox then table.remove(livingwalls, j) end
+    end
+    player = "bunwife"
+    x,y = bunwifestand.x , bunwifestand.y
+    direction = DOWN
+    frame=1
   end
 
   -- pick up  a carrot
