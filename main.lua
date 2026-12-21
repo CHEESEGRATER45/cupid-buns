@@ -524,6 +524,31 @@ function drawcounter()
   love.graphics.print(text, 18 + iw*s + 8, 18)
 end
 
+function goal()
+  if not pantryopen then return "Check the pantry" end
+  if not basketpickedup and not basketgiven and not basketreturned then return "Take the basket" end
+  if screen == "kitchen" and basketpickedup then return "Find Husbun" end
+  if (screen == "living" or screen == "garden") and basketpickedup then return "WAKE HUSBUN UP >:(" end
+  if basketgiven and carrotinbasket < maxcarrotinbasket and (screen== "living" or screen == "kitchen") then return "Go to the garden" end
+  if basketgiven and carrotinbasket < maxcarrotinbasket and screen== "garden" then return "Pick 10 carrots" end
+  if basketgiven and carrotinbasket >= maxcarrotinbasket then return "Return the basket" end
+  if basketreturned and not basketfullstool then return "Put basket on stool" end
+  if basketfullstool then return "Cook!" end
+  return nil
+end
+
+function  drawgoal()
+  local text = goal()
+  if text then
+    local w = font:getWidth(text) + 24
+    local gx = 800 - w- 10
+    love.graphics.setColor(0,0,0,0.75)
+    love.graphics.rectangle("fill", gx, 10, w, 32)
+    love.graphics.setColor(1,1,1)
+    love.graphics.print(text, gx + 12, 18)
+  end
+end
+
 
 function love.draw()
   love.graphics.setColor(1,1,1)
@@ -582,18 +607,21 @@ function love.draw()
   end
 
 
--- walls hitbox
-  if showDebug and (screen == "kitchen" or screen == "living" or screen =='garden') then
-    love.graphics.setColor(1, 0, 0, 0.4)
-    for i, wall in ipairs(walls) do
-      love.graphics.rectangle("fill", wall.x, wall.y, wall.w, wall.h)
-    end
-    love.graphics.setColor(1, 1, 1)
-  -- E hint
-  end
+-- -- walls hitbox
+--   if showDebug and (screen == "kitchen" or screen == "living" or screen =='garden') then
+--   love.graphics.setColor(1, 0, 0, 0.4)
+--   for i, wall in ipairs(walls) do
+--       love.graphics.rectangle("fill", wall.x, wall.y, wall.w, wall.h)
+--   end
+--   love.graphics.setColor(1, 1, 1)
+--   end
+
+  -- hint and goal
+
   if screen == "kitchen" or screen =="living" or screen== "garden" then
     local label, key = hint()
     if label then drawhint(label, key) end
+    drawgoal()
   end
 
   -- carrot counter
@@ -610,10 +638,10 @@ function love.keypressed(key)
 if key == "escape" then
       love.event.quit()
   end
-  --show walls
-  if key == "f1" then
-   showDebug = not showDebug
-  end
+  -- --show walls
+  -- if key == "f1" then
+  --  showDebug = not showDebug
+  -- end
 
   -- pantryopen
   if screen == "kitchen" and key == "e" and pantrynear and not pantryopen then
